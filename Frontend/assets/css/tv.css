@@ -327,3 +327,64 @@ header h1 {
 .tv-table tbody tr:last-child td {
     border-bottom: none;
 }
+
+.tv-list-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.tv-counter {
+    font-size: 16px;
+    color: #111827;
+    white-space: nowrap;
+}
+
+.tv-list-title {
+    margin-bottom: 0;
+}
+
+.alerta-tv {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.alerta-contenido {
+    width: 75%;
+    padding: 50px;
+    border-radius: 20px;
+    text-align: center;
+    background: white;
+}
+
+.alerta-contenido h2 {
+    font-size: 48px;
+    margin-bottom: 25px;
+}
+
+.alerta-contenido p {
+    font-size: 30px;
+    white-space: pre-line;
+}
+
+.alerta-tv.error .alerta-contenido {
+    border: 8px solid #dc2626;
+}
+
+.alerta-tv.warning .alerta-contenido {
+    border: 8px solid #f59e0b;
+}
+
+.alerta-tv.error h2 {
+    color: #dc2626;
+}
+
+.alerta-tv.warning h2 {
+    color: #d97706;
+}

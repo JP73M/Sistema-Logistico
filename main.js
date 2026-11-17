@@ -306,6 +306,34 @@ function abrirVentanaTV() {
     
 }
 
+// ==================================
+// ABRIR PANTALLA TV DESDE DASHBOARD
+// ==================================
+
+ipcMain.handle("tv:abrir", async () => {
+
+    try {
+
+        abrirVentanaTV();
+
+        return {
+            ok: true,
+            mensaje: "Pantalla TV abierta correctamente."
+        };
+
+    } catch (error) {
+
+        console.error("Error abriendo TV:", error);
+
+        return {
+            ok: false,
+            mensaje: error.message
+        };
+
+    }
+
+});
+
 app.whenReady().then(() => {
 
     createWindow();

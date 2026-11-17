@@ -14,6 +14,10 @@ contextBridge.exposeInMainWorld("diloBascula", {
         return ipcRenderer.invoke("bascula:simular", dato);
     },
 
+    abrirTV: () => {
+        return ipcRenderer.invoke("tv:abrir");
+    },
+
     onDato: (callback) => {
 
         const listener = (_event, dato) => {

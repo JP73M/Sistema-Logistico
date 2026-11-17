@@ -1,1205 +1,572 @@
-// ========================================
-// DILOSCAN - REPORTES
-// ========================================
+/* DiloScan - Reportes. Solo lectura: no modifica los lotes guardados. */
+(() => {
+  'use strict';
 
+  const $ = id => document.getElementById(id);
 
-// ========================================
-// ELEMENTOS
-// ========================================
+  const columnas = {
+    resumen: [
+      '#', 'Fecha / Hora', 'Guía', 'TRK', 'Casillero',
+      'Nombre', 'MIA', 'BOG', 'LIQ', 'Servicio',
+      'Manifiesto', 'Usuario'
+    ],
+    lotes: [
+      '#', 'Fecha / Hora', 'Usuario', 'Guías',
+      'Peso LIQ', 'Manifiestos'
+    ],
+    usuario: [
+      '#', 'Usuario', 'Lotes', 'Guías',
+      'Peso LIQ', 'Manifiestos'
+    ],
+    servicio: [
+      '#', 'Servicio', 'Lotes', 'Guías',
+      'Peso LIQ', 'Manifiestos'
+    ],
+    casillero: [
+      '#', 'Casillero', 'Nombre', 'Lotes',
+      'Guías', 'Peso LIQ'
+    ]
+  };
 
-const totalGuiasReporte =
-    document.querySelector("#totalGuiasReporte");
+  const estado = {
+    vista: 'resumen',
+    resultados: [],
+    guiasFiltradas: [],
+    lotesFiltrados: []
+  };
 
-const pesoTotalReporte =
-    document.querySelector("#pesoTotalReporte");
+  const valor = v => String(v ?? '').trim();
 
-const totalLotesReporte =
-    document.querySelector("#totalLotesReporte");
-
-const totalManifiestosReporte =
-    document.querySelector("#totalManifiestosReporte");
-
-const tablaReportes =
-    document.querySelector("#tablaReportes");
-
-const cantidadRegistros =
-    document.querySelector("#cantidadRegistros");
-
-const buscarReporte =
-    document.querySelector("#buscarReporte");
-
-const fechaInicio =
-    document.querySelector("#fechaInicio");
-
-const fechaFin =
-    document.querySelector("#fechaFin");
-
-const filtroManifiesto =
-    document.querySelector("#filtroManifiesto");
-
-const filtroServicio =
-    document.querySelector("#filtroServicio");
-
-const filtroUsuario =
-    document.querySelector("#filtroUsuario");
-
-const btnGenerarReporte =
-    document.querySelector("#btnGenerarReporte");
-
-const btnReporteLotes =
-    document.querySelector("#btnReporteLotes");
-
-const btnReporteResumen =
-    document.querySelector("#btnReporteResumen");
-
-const reportTabs =
-    document.querySelectorAll(".report-tab");
-
-
-const nombreUsuarioPerfil =
-    document.querySelector("#nombreUsuarioPerfil");
-
-const avatarUsuario =
-    document.querySelector("#avatarUsuario");
-
-
-// ========================================
-// OBTENER LOTES
-// ========================================
-
-function obtenerLotes() {
-
-    return JSON.parse(
-        localStorage.getItem("lotes")
-    ) || [];
-
-}
-
-
-// ========================================
-// CONVERTIR PESO A NÚMERO
-// ========================================
-
-function convertirPeso(valor) {
-
-    if (valor === null || valor === undefined) {
-        return 0;
+  function numero(v) {
+    if (typeof v === 'number') {
+      return Number.isFinite(v) ? v : 0;
     }
 
-    return parseFloat(
-        String(valor)
-            .replace("LB", "")
-            .replace(",", ".")
-            .trim()
-    ) || 0;
-
-}
-
-
-// ========================================
-// OBTENER TODAS LAS GUÍAS
-// ========================================
-
-function obtenerGuias() {
-
-    const lotes =
-        obtenerLotes();
-
-    const registros = [];
-
-
-    lotes.forEach(lote => {
-
-        const guias =
-            Array.isArray(lote.guias)
-                ? lote.guias
-                : [];
-
-
-        guias.forEach(guia => {
-
-            registros.push({
-
-                fecha:
-                    lote.fecha || "",
-
-                usuario:
-                    lote.usuario ||
-                    "Usuario no identificado",
-
-                Guia:
-                    guia.Guia || "",
-
-                TRK:
-                    guia.TRK || "",
-
-                Casillero:
-                    guia.Casillero || "",
-
-                Cliente:
-                    guia.Cliente || "",
-
-                PesoMIA:
-                    guia.PesoMIA || "",
-
-                PesoBOG:
-                    guia.PesoBOG || "",
-
-                PesoLIQ:
-                    guia.PesoLIQ || "",
-
-                Servicio:
-                    guia.Servicio || "",
-
-                Manifiesto:
-                    guia.Manifiesto || ""
-
-            });
-
-        });
-
-    });
-
-
-    return registros;
-
-}
-
-// ========================================
-// CAMBIAR REPORTE ACTIVO
-// ========================================
-
-function activarReporte(boton) {
-
-    reportTabs.forEach(tab => {
-
-        tab.classList.remove("active");
-
-    });
-
-
-    boton.classList.add("active");
-
-}
-
-// ========================================
-// CALCULAR RESUMEN
-// ========================================
-
-function actualizarResumen() {
-
-    const lotes =
-        obtenerLotes();
-
-    const guias =
-        obtenerGuias();
-
-
-    // ------------------------------------
-    // TOTAL GUÍAS
-    // ------------------------------------
-
-    totalGuiasReporte.textContent =
-        guias.length;
-
-
-    // ------------------------------------
-    // PESO TOTAL LIQ
-    // ------------------------------------
-
-    let pesoTotal = 0;
-
-
-    lotes.forEach(lote => {
-
-        if (
-            lote.peso !== undefined &&
-            lote.peso !== null &&
-            lote.peso !== ""
-        ) {
-
-            pesoTotal +=
-                convertirPeso(lote.peso);
-
-            return;
-        }
-
-
-        const guiasLote =
-            Array.isArray(lote.guias)
-                ? lote.guias
-                : [];
-
-
-        guiasLote.forEach(guia => {
-
-            pesoTotal +=
-                convertirPeso(
-                    guia.PesoLIQ
-                );
-
-        });
-
-    });
-
-
-    pesoTotalReporte.textContent =
-        `${pesoTotal.toFixed(0)} LB`;
-
-
-    // ------------------------------------
-    // TOTAL LOTES
-    // ------------------------------------
-
-    totalLotesReporte.textContent =
-        lotes.length;
-
-
-    // ------------------------------------
-    // MANIFIESTOS ÚNICOS
-    // ------------------------------------
-
-    const manifiestos =
-        new Set();
-
-
-    guias.forEach(guia => {
-
-        const manifiesto =
-            String(
-                guia.Manifiesto || ""
-            ).trim();
-
-
-        if (manifiesto !== "") {
-
-            manifiestos.add(
-                manifiesto
-            );
-
-        }
-
-    });
-
-
-    totalManifiestosReporte.textContent =
-        manifiestos.size;
-
-}
-
-
-// ========================================
-// MOSTRAR GUÍAS EN TABLA
-// ========================================
-
-function mostrarTabla(guias) {
-
-    tablaReportes.innerHTML = "";
-
-
-    if (guias.length === 0) {
-
-        tablaReportes.innerHTML = `
-
-            <tr class="fila-vacia">
-
-                <td colspan="12">
-
-                    No hay información para mostrar.
-
-                </td>
-
-            </tr>
-
-        `;
-
-        cantidadRegistros.textContent =
-            "0 registros";
-
-        return;
-
+    const texto = valor(v)
+      .replace(/\s*LB\s*/gi, '')
+      .replace(',', '.');
+
+    const n = Number.parseFloat(texto);
+
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function formatoPeso(n) {
+    return `${n.toLocaleString('es-CO', {
+      maximumFractionDigits: 2
+    })} LB`;
+  }
+
+  // =========================================
+  // DATOS ALMACENADOS
+  // =========================================
+
+  function leerLotes() {
+    try {
+      const datos = JSON.parse(
+        localStorage.getItem('lotes') || '[]'
+      );
+
+      return Array.isArray(datos) ? datos : [];
+    } catch (error) {
+      console.error('Error leyendo lotes:', error);
+      return [];
+    }
+  }
+
+  function fechaISO(fecha) {
+    const texto = valor(fecha);
+
+    const match = texto.match(
+      /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
+    );
+
+    if (match) {
+      return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
     }
 
+    const iso = texto.match(/^\d{4}-\d{2}-\d{2}/);
 
-    guias.forEach((guia, index) => {
+    return iso ? iso[0] : '';
+  }
 
-        const fila =
-            document.createElement("tr");
+  function obtenerDatos() {
+    const lotes = leerLotes().map((lote, indice) => {
+      const guias = Array.isArray(lote.guias)
+        ? lote.guias
+        : [];
 
-
-        fila.innerHTML = `
-
-            <td>
-                ${index + 1}
-            </td>
-
-            <td>
-                ${guia.fecha}
-            </td>
-
-            <td>
-                ${guia.Guia}
-            </td>
-
-            <td>
-                ${guia.TRK}
-            </td>
-
-            <td>
-                ${guia.Casillero}
-            </td>
-
-            <td>
-                ${guia.Cliente}
-            </td>
-
-            <td>
-                ${guia.PesoMIA}
-            </td>
-
-            <td>
-                ${guia.PesoBOG}
-            </td>
-
-            <td>
-                ${guia.PesoLIQ}
-            </td>
-
-            <td>
-                ${guia.Servicio}
-            </td>
-
-            <td>
-                ${guia.Manifiesto}
-            </td>
-
-            <td>
-                ${guia.usuario}
-            </td>
-
-        `;
-
-
-        tablaReportes.appendChild(
-            fila
-        );
-
+      return {
+        ...lote,
+        indice,
+        guias,
+        pesoCalculado: guias.reduce(
+          (total, guia) => total + numero(guia.PesoLIQ),
+          0
+        )
+      };
     });
 
+    const guias = lotes.flatMap(lote =>
+      lote.guias.map(guia => ({
+        ...guia,
+        fecha: lote.fecha || '',
+        usuario: lote.usuario || 'Usuario no identificado',
+        indiceLote: lote.indice
+      }))
+    );
 
-    cantidadRegistros.textContent =
-        `${guias.length} ${
-            guias.length === 1
-                ? "registro"
-                : "registros"
-        }`;
+    return { lotes, guias };
+  }
 
-}
+  // =========================================
+  // FILTROS
+  // =========================================
 
+  function cargarOpciones(id, valores) {
+    const select = $(id);
+    if (!select) return;
 
-// ========================================
-// USUARIO ACTIVO
-// ========================================
+    const seleccionado = select.value;
+    select.replaceChildren(new Option('Todos', ''));
 
-function mostrarUsuarioActivo() {
+    [...new Set(valores.map(valor).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'es'))
+      .forEach(v => select.add(new Option(v, v)));
 
-    const usuarioActivo =
-        JSON.parse(
-            localStorage.getItem(
-                "usuarioActivo"
+    if ([...select.options].some(o => o.value === seleccionado)) {
+      select.value = seleccionado;
+    }
+  }
+
+  function cargarFiltros(guias) {
+    cargarOpciones(
+      'filtroManifiesto',
+      guias.map(g => g.Manifiesto)
+    );
+
+    cargarOpciones(
+      'filtroServicio',
+      guias.map(g => g.Servicio)
+    );
+
+    cargarOpciones(
+      'filtroUsuario',
+      guias.map(g => g.usuario)
+    );
+  }
+
+  function filtrarGuias(guias) {
+    const inicio = $('fechaInicio')?.value || '';
+    const fin = $('fechaFin')?.value || '';
+    const manifiesto = $('filtroManifiesto')?.value || '';
+    const servicio = $('filtroServicio')?.value || '';
+    const usuario = $('filtroUsuario')?.value || '';
+    const busqueda = valor($('buscarReporte')?.value).toLowerCase();
+
+    return guias.filter(g => {
+      const fecha = fechaISO(g.fecha);
+
+      if (inicio && (!fecha || fecha < inicio)) return false;
+      if (fin && (!fecha || fecha > fin)) return false;
+
+      if (manifiesto && valor(g.Manifiesto) !== manifiesto) {
+        return false;
+      }
+
+      if (servicio && valor(g.Servicio) !== servicio) {
+        return false;
+      }
+
+      if (usuario && valor(g.usuario) !== usuario) {
+        return false;
+      }
+
+      if (busqueda) {
+        const campos = [
+          g.Guia, g.TRK, g.Casillero, g.Cliente,
+          g.Manifiesto, g.Servicio, g.usuario
+        ];
+
+        if (!campos.some(c =>
+          valor(c).toLowerCase().includes(busqueda)
+        )) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
+  // =========================================
+  // AGRUPACIONES
+  // =========================================
+
+  function agrupar(guias, campo) {
+    const grupos = new Map();
+
+    guias.forEach(g => {
+      const clave = valor(g[campo]) || 'Sin identificar';
+
+      if (!grupos.has(clave)) {
+        grupos.set(clave, {
+          nombre: clave,
+          guias: 0,
+          peso: 0,
+          lotes: new Set(),
+          manifiestos: new Set(),
+          cliente: ''
+        });
+      }
+
+      const grupo = grupos.get(clave);
+
+      grupo.guias++;
+      grupo.peso += numero(g.PesoLIQ);
+      grupo.lotes.add(g.indiceLote);
+
+      if (valor(g.Manifiesto)) {
+        grupo.manifiestos.add(valor(g.Manifiesto));
+      }
+
+      if (campo === 'Casillero' && !grupo.cliente) {
+        grupo.cliente = valor(g.Cliente);
+      }
+    });
+
+    return [...grupos.values()].sort(
+      (a, b) => b.guias - a.guias
+    );
+  }
+
+  // =========================================
+  // INDICADORES
+  // =========================================
+
+  function actualizarIndicadores(guias) {
+    const lotes = new Set(
+      guias.map(g => g.indiceLote)
+    );
+
+    const manifiestos = new Set(
+      guias.map(g => valor(g.Manifiesto)).filter(Boolean)
+    );
+
+    const peso = guias.reduce(
+      (total, g) => total + numero(g.PesoLIQ),
+      0
+    );
+
+    $('totalGuiasReporte').textContent = guias.length;
+    $('pesoTotalReporte').textContent = formatoPeso(peso);
+    $('totalLotesReporte').textContent = lotes.size;
+    $('totalManifiestosReporte').textContent = manifiestos.size;
+  }
+
+  // =========================================
+  // CONSTRUIR TABLAS
+  // =========================================
+
+  function crearFila(valores) {
+    const tr = document.createElement('tr');
+
+    valores.forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = valor(v) || '—';
+      tr.appendChild(td);
+    });
+
+    return tr;
+  }
+
+  function construirResultados(guias, lotes) {
+    switch (estado.vista) {
+      case 'lotes':
+        return lotes.map((l, i) => [
+          i + 1,
+          l.fecha,
+          l.usuario,
+          l.guiasFiltradas.length,
+          formatoPeso(
+            l.guiasFiltradas.reduce(
+              (t, g) => t + numero(g.PesoLIQ), 0
             )
-        );
+          ),
+          [...new Set(
+            l.guiasFiltradas.map(g => valor(g.Manifiesto))
+              .filter(Boolean)
+          )].join(', ')
+        ]);
 
+      case 'usuario':
+      case 'servicio':
+      case 'casillero': {
+        const campo = {
+          usuario: 'usuario',
+          servicio: 'Servicio',
+          casillero: 'Casillero'
+        }[estado.vista];
 
-    if (!usuarioActivo) {
-        return;
+        return agrupar(guias, campo).map((g, i) => {
+          if (estado.vista === 'casillero') {
+            return [
+              i + 1, g.nombre, g.cliente,
+              g.lotes.size, g.guias, formatoPeso(g.peso)
+            ];
+          }
+
+          return [
+            i + 1, g.nombre, g.lotes.size,
+            g.guias, formatoPeso(g.peso),
+            g.manifiestos.size
+          ];
+        });
+      }
+
+      default:
+        return guias.map((g, i) => [
+          i + 1, g.fecha, g.Guia, g.TRK,
+          g.Casillero, g.Cliente,
+          g.PesoMIA, g.PesoBOG, g.PesoLIQ,
+          g.Servicio, g.Manifiesto, g.usuario
+        ]);
     }
-
-
-    if (nombreUsuarioPerfil) {
-
-        nombreUsuarioPerfil.textContent =
-            usuarioActivo.nombre;
-
-    }
-
-
-    if (avatarUsuario) {
-
-        const nombre =
-            String(
-                usuarioActivo.nombre || ""
-            ).trim();
-
-
-        const partes =
-            nombre.split(/\s+/);
-
-
-        let iniciales = "";
-
-
-        if (partes.length >= 2) {
-
-            iniciales =
-                partes[0].charAt(0) +
-                partes[1].charAt(0);
-
-        } else {
-
-            iniciales =
-                nombre.substring(0, 2);
-
-        }
-
-
-        avatarUsuario.textContent =
-            iniciales.toUpperCase();
-
-    }
-
-}
-
-
-// ========================================
-// BUSCADOR
-// ========================================
-
-function configurarBuscador() {
-
-    if (!buscarReporte) {
-        return;
-    }
-
-
-    buscarReporte.addEventListener(
-        "input",
-        () => {
-
-            const texto =
-                buscarReporte.value
-                .trim()
-                .toLowerCase();
-
-
-            const guias =
-                obtenerGuias();
-
-
-            if (texto === "") {
-
-                mostrarTabla(
-                    guias
-                );
-
-                return;
-
-            }
-
-
-            const filtradas =
-                guias.filter(guia => {
-
-                    return (
-
-                        String(guia.Guia)
-                            .toLowerCase()
-                            .includes(texto)
-
-                        ||
-
-                        String(guia.TRK)
-                            .toLowerCase()
-                            .includes(texto)
-
-                        ||
-
-                        String(guia.Casillero)
-                            .toLowerCase()
-                            .includes(texto)
-
-                        ||
-
-                        String(guia.Cliente)
-                            .toLowerCase()
-                            .includes(texto)
-
-                        ||
-
-                        String(guia.Manifiesto)
-                            .toLowerCase()
-                            .includes(texto)
-
-                    );
-
-                });
-
-
-            mostrarTabla(
-                filtradas
-            );
-
-        }
-    );
-
-}
-
-// ========================================
-// CARGAR OPCIONES DE LOS FILTROS
-// ========================================
-
-function cargarFiltros() {
-
-    const guias =
-        obtenerGuias();
-
-
-    const manifiestos =
-        new Set();
-
-    const servicios =
-        new Set();
-
-    const usuarios =
-        new Set();
-
-
-    guias.forEach(guia => {
-
-        if (guia.Manifiesto) {
-
-            manifiestos.add(
-                guia.Manifiesto
-            );
-
-        }
-
-        if (guia.Servicio) {
-
-            servicios.add(
-                guia.Servicio
-            );
-
-        }
-
-        if (guia.usuario) {
-
-            usuarios.add(
-                guia.usuario
-            );
-
-        }
-
+  }
+
+  function mostrarTabla(filas) {
+    const tbody = $('tablaReportes');
+    const encabezado = document.querySelector('thead tr');
+
+    if (!tbody || !encabezado) return;
+
+    encabezado.replaceChildren();
+    columnas[estado.vista].forEach(titulo => {
+      const th = document.createElement('th');
+      th.textContent = titulo;
+      encabezado.appendChild(th);
     });
 
-
-    // ====================================
-    // MANIFIESTOS
-    // ====================================
-
-    filtroManifiesto.innerHTML = `
-        <option value="">
-            Todos
-        </option>
-    `;
-
-
-    [...manifiestos]
-        .sort()
-        .forEach(manifiesto => {
-
-            filtroManifiesto.innerHTML += `
-                <option value="${manifiesto}">
-                    ${manifiesto}
-                </option>
-            `;
-
-        });
-
-
-    // ====================================
-    // SERVICIOS
-    // ====================================
-
-    filtroServicio.innerHTML = `
-        <option value="">
-            Todos
-        </option>
-    `;
-
-
-    [...servicios]
-        .sort()
-        .forEach(servicio => {
-
-            filtroServicio.innerHTML += `
-                <option value="${servicio}">
-                    ${servicio}
-                </option>
-            `;
-
-        });
-
-
-    // ====================================
-    // USUARIOS
-    // ====================================
-
-    filtroUsuario.innerHTML = `
-        <option value="">
-            Todos
-        </option>
-    `;
-
-
-    [...usuarios]
-        .sort()
-        .forEach(usuario => {
-
-            filtroUsuario.innerHTML += `
-                <option value="${usuario}">
-                    ${usuario}
-                </option>
-            `;
-
-        });
-
-}
-
-// ========================================
-// APLICAR FILTROS
-// ========================================
-
-function aplicarFiltros() {
-
-    const guias =
-        obtenerGuias();
-
-
-    const inicio =
-        fechaInicio.value;
-
-    const fin =
-        fechaFin.value;
-
-    const manifiesto =
-        filtroManifiesto.value;
-
-    const servicio =
-        filtroServicio.value;
-
-    const usuario =
-        filtroUsuario.value;
-
-
-    const filtradas =
-        guias.filter(guia => {
-
-
-            // ==============================
-            // FECHA
-            // ==============================
-
-            if (inicio || fin) {
-
-                const partes =
-                    guia.fecha.split(",");
-
-
-                const fechaTexto =
-                    partes[0].trim();
-
-
-                const fechaPartes =
-                    fechaTexto.split("/");
-
-
-                if (
-                    fechaPartes.length === 3
-                ) {
-
-                    const dia =
-                        fechaPartes[0].padStart(
-                            2,
-                            "0"
-                        );
-
-                    const mes =
-                        fechaPartes[1].padStart(
-                            2,
-                            "0"
-                        );
-
-                    const anio =
-                        fechaPartes[2];
-
-
-                    const fechaGuia =
-                        `${anio}-${mes}-${dia}`;
-
-
-                    if (
-                        inicio &&
-                        fechaGuia < inicio
-                    ) {
-
-                        return false;
-
-                    }
-
-
-                    if (
-                        fin &&
-                        fechaGuia > fin
-                    ) {
-
-                        return false;
-
-                    }
-
-                }
-
-            }
-
-
-            // ==============================
-            // MANIFIESTO
-            // ==============================
-
-            if (
-                manifiesto &&
-                guia.Manifiesto !== manifiesto
-            ) {
-
-                return false;
-
-            }
-
-
-            // ==============================
-            // SERVICIO
-            // ==============================
-
-            if (
-                servicio &&
-                guia.Servicio !== servicio
-            ) {
-
-                return false;
-
-            }
-
-
-            // ==============================
-            // USUARIO
-            // ==============================
-
-            if (
-                usuario &&
-                guia.usuario !== usuario
-            ) {
-
-                return false;
-
-            }
-
-
-            return true;
-
-        });
-
-
-    mostrarTabla(
-        filtradas
+    tbody.replaceChildren();
+
+    if (!filas.length) {
+      const tr = document.createElement('tr');
+      tr.className = 'fila-vacia';
+
+      const td = document.createElement('td');
+      td.colSpan = columnas[estado.vista].length;
+      td.textContent = 'No hay información para mostrar.';
+
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      filas.forEach(fila => tbody.appendChild(crearFila(fila)));
+    }
+
+    $('cantidadRegistros').textContent =
+      `${filas.length} ${filas.length === 1 ? 'registro' : 'registros'}`;
+  }
+
+  // =========================================
+  // GENERAR REPORTE
+  // =========================================
+
+  function generarReporte() {
+    const { lotes, guias } = obtenerDatos();
+
+    cargarFiltros(guias);
+
+    const filtradas = filtrarGuias(guias);
+    const indices = new Set(filtradas.map(g => g.indiceLote));
+
+    const lotesFiltrados = lotes
+      .filter(l => indices.has(l.indice))
+      .map(l => ({
+        ...l,
+        guiasFiltradas: filtradas.filter(
+          g => g.indiceLote === l.indice
+        )
+      }));
+
+    estado.guiasFiltradas = filtradas;
+    estado.lotesFiltrados = lotesFiltrados;
+    estado.resultados = construirResultados(
+      filtradas,
+      lotesFiltrados
     );
 
+    actualizarIndicadores(filtradas);
+    mostrarTabla(estado.resultados);
+  }
 
-    actualizarResumenFiltrado(
-        filtradas
-    );
+  function cambiarVista(vista, boton) {
+    estado.vista = vista;
 
-}
+    document.querySelectorAll('.report-tab')
+      .forEach(tab => tab.classList.remove('active'));
 
-// ========================================
-// RESUMEN DEL RESULTADO FILTRADO
-// ========================================
+    if (boton) boton.classList.add('active');
 
-function actualizarResumenFiltrado(guias) {
+    const titulos = {
+      resumen: 'Detalle de guías procesadas',
+      lotes: 'Lotes cerrados',
+      usuario: 'Productividad por usuario',
+      servicio: 'Reporte por servicio',
+      casillero: 'Reporte por casillero'
+    };
 
-    totalGuiasReporte.textContent =
-        guias.length;
+    const titulo = document.querySelector('.table-header h2');
 
+    if (titulo) titulo.textContent = titulos[vista];
 
-    // ====================================
-    // PESO LIQ
-    // ====================================
+    generarReporte();
+  }
 
-    let pesoTotal = 0;
+  // =========================================
+  // EXPORTACIÓN EXCEL / CSV
+  // =========================================
 
+  function exportarExcel() {
+    if (!estado.resultados.length) {
+      alert('No hay registros para exportar.');
+      return;
+    }
 
-    guias.forEach(guia => {
+    const datos = [
+      columnas[estado.vista],
+      ...estado.resultados
+    ];
 
-        pesoTotal +=
-            convertirPeso(
-                guia.PesoLIQ
-            );
+    const nombre = `DiloScan_Reporte_${estado.vista}_${new Date()
+      .toISOString().slice(0, 10)}`;
 
+    if (typeof XLSX !== 'undefined') {
+      const libro = XLSX.utils.book_new();
+      const hoja = XLSX.utils.aoa_to_sheet(datos);
+
+      XLSX.utils.book_append_sheet(libro, hoja, 'Reporte');
+      XLSX.writeFile(libro, `${nombre}.xlsx`);
+      return;
+    }
+
+    const csv = '\uFEFF' + datos.map(fila =>
+      fila.map(c => {
+        const texto = valor(c);
+        return `"${texto.replace(/"/g, '""')}"`;
+      }).join(';')
+    ).join('\r\n');
+
+    const blob = new Blob([csv], {
+      type: 'text/csv;charset=utf-8'
     });
 
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement('a');
 
-    pesoTotalReporte.textContent =
-        `${pesoTotal.toFixed(0)} LB`;
+    enlace.href = url;
+    enlace.download = `${nombre}.csv`;
+    enlace.click();
 
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
-    // ====================================
-    // LOTES
-    // ====================================
+  // =========================================
+  // PDF E IMPRESIÓN
+  // =========================================
 
-    const clavesLotes =
-        new Set();
+  function imprimirReporte() {
+    if (!estado.resultados.length) {
+      alert('No hay registros para imprimir.');
+      return;
+    }
 
+    window.print();
+  }
 
-    guias.forEach(guia => {
+  // =========================================
+  // USUARIO ACTIVO
+  // =========================================
 
-        clavesLotes.add(
-            `${guia.fecha}|${guia.usuario}`
-        );
+  function mostrarUsuario() {
+    try {
+      const usuario = JSON.parse(
+        localStorage.getItem('usuarioActivo') || 'null'
+      );
 
+      if (!usuario) return;
+
+      const nombre = valor(usuario.nombre);
+      const perfil = $('nombreUsuarioPerfil');
+      const avatar = $('avatarUsuario');
+
+      if (perfil) perfil.textContent = nombre;
+
+      if (avatar) {
+        const partes = nombre.split(/\s+/);
+        avatar.textContent = partes
+          .slice(0, 2)
+          .map(p => p.charAt(0))
+          .join('')
+          .toUpperCase();
+      }
+    } catch (error) {
+      console.error('Error leyendo usuario:', error);
+    }
+  }
+
+  // =========================================
+  // INICIALIZACIÓN
+  // =========================================
+
+  function iniciar() {
+    mostrarUsuario();
+
+    const vistas = [
+      ['btnReporteResumen', 'resumen'],
+      ['btnReporteLotes', 'lotes'],
+      ['btnReporteUsuario', 'usuario'],
+      ['btnReporteServicio', 'servicio'],
+      ['btnReporteCasillero', 'casillero']
+    ];
+
+    vistas.forEach(([id, vista]) => {
+      $(id)?.addEventListener('click', e =>
+        cambiarVista(vista, e.currentTarget)
+      );
     });
 
-
-    totalLotesReporte.textContent =
-        clavesLotes.size;
-
-
-    // ====================================
-    // MANIFIESTOS
-    // ====================================
-
-    const manifiestos =
-        new Set();
-
-
-    guias.forEach(guia => {
-
-        if (
-            guia.Manifiesto &&
-            guia.Manifiesto.trim() !== ""
-        ) {
-
-            manifiestos.add(
-                guia.Manifiesto
-            );
-
-        }
-
-    });
-
-
-    totalManifiestosReporte.textContent =
-        manifiestos.size;
-
-}
-
-// ========================================
-// BOTÓN GENERAR REPORTE
-// ========================================
-
-btnGenerarReporte.addEventListener(
-    "click",
-    () => {
-
-        aplicarFiltros();
-
-    }
-);
-
-// ========================================
-// REPORTE DE LOTES CERRADOS
-// ========================================
-
-function mostrarReporteLotes() {
-
-    const lotes =
-        obtenerLotes();
-
-
-    // ====================================
-    // TÍTULO DE LA TABLA
-    // ====================================
-
-    const tituloTabla =
-        document.querySelector(
-            ".table-header h2"
-        );
-
-    if (tituloTabla) {
-
-        tituloTabla.textContent =
-            "Lotes cerrados";
-
-    }
-
-
-    // ====================================
-    // ENCABEZADOS
-    // ====================================
-
-    const encabezado =
-        document.querySelector("thead tr");
-
-    encabezado.innerHTML = `
-
-        <th>#</th>
-
-        <th>Fecha / Hora</th>
-
-        <th>Usuario</th>
-
-        <th>Guías</th>
-
-        <th>Peso total</th>
-
-        <th>Manifiestos</th>
-
-    `;
-
-
-    // ====================================
-    // TABLA
-    // ====================================
-
-    tablaReportes.innerHTML = "";
-
-
-    if (lotes.length === 0) {
-
-        tablaReportes.innerHTML = `
-
-            <tr class="fila-vacia">
-
-                <td colspan="6">
-
-                    No hay lotes cerrados.
-
-                </td>
-
-            </tr>
-
-        `;
-
-        cantidadRegistros.textContent =
-            "0 lotes";
-
-        return;
-
-    }
-
-
-    // Más reciente primero
-    const lotesOrdenados =
-        [...lotes].reverse();
-
-
-    lotesOrdenados.forEach(
-        (lote, index) => {
-
-            const fila =
-                document.createElement("tr");
-
-
-            // =================================
-            // MANIFIESTOS DEL LOTE
-            // =================================
-
-            const manifiestos =
-                new Set();
-
-
-            const guias =
-                Array.isArray(lote.guias)
-                    ? lote.guias
-                    : [];
-
-
-            guias.forEach(guia => {
-
-                const manifiesto =
-                    String(
-                        guia.Manifiesto || ""
-                    ).trim();
-
-
-                if (manifiesto !== "") {
-
-                    manifiestos.add(
-                        manifiesto
-                    );
-
-                }
-
-            });
-
-
-            const listaManifiestos =
-                [...manifiestos].join(", ");
-
-
-            fila.innerHTML = `
-
-                <td>
-                    ${index + 1}
-                </td>
-
-                <td>
-                    ${lote.fecha || "—"}
-                </td>
-
-                <td>
-                    ${
-                        lote.usuario ||
-                        "Usuario no identificado"
-                    }
-                </td>
-
-                <td>
-                    ${lote.cantidad || guias.length}
-                </td>
-
-                <td>
-                    ${lote.peso || "0"} LB
-                </td>
-
-                <td>
-                    ${listaManifiestos || "—"}
-                </td>
-
-            `;
-
-
-            tablaReportes.appendChild(
-                fila
-            );
-
-        }
+    $('btnGenerarReporte')?.addEventListener(
+      'click', generarReporte
     );
 
-
-    cantidadRegistros.textContent =
-        `${lotes.length} ${
-            lotes.length === 1
-                ? "lote"
-                : "lotes"
-        }`;
-
-}
-
-// ========================================
-// REPORTE RESUMEN
-// ========================================
-
-function mostrarReporteResumen() {
-
-    const tituloTabla =
-        document.querySelector(
-            ".table-header h2"
-        );
-
-    if (tituloTabla) {
-
-        tituloTabla.textContent =
-            "Detalle de guías procesadas";
-
-    }
-
-
-    const encabezado =
-        document.querySelector("thead tr");
-
-    encabezado.innerHTML = `
-
-        <th>#</th>
-        <th>Fecha / Hora</th>
-        <th>Guía</th>
-        <th>TRK</th>
-        <th>Casillero</th>
-        <th>Nombre</th>
-        <th>MIA</th>
-        <th>BOG</th>
-        <th>LIQ</th>
-        <th>Servicio</th>
-        <th>Manifiesto</th>
-        <th>Usuario</th>
-
-    `;
-
-
-    const guias =
-        obtenerGuias();
-
-
-    mostrarTabla(
-        guias
+    $('buscarReporte')?.addEventListener(
+      'input', generarReporte
     );
 
+    ['fechaInicio', 'fechaFin', 'filtroManifiesto',
+      'filtroServicio', 'filtroUsuario']
+      .forEach(id => {
+        $(id)?.addEventListener('change', generarReporte);
+      });
 
-    actualizarResumen();
-
-}
-
-// ========================================
-// INICIALIZAR REPORTES
-// ========================================
-
-function cargarReportes() {
-
-    const guias =
-        obtenerGuias();
-
-
-    actualizarResumen();
-
-    mostrarTabla(
-        guias
+    $('btnExportarExcel')?.addEventListener(
+      'click', exportarExcel
     );
 
-    mostrarUsuarioActivo();
+    $('btnExportarPDF')?.addEventListener(
+      'click', imprimirReporte
+    );
 
-    configurarBuscador();
+    $('btnImprimir')?.addEventListener(
+      'click', imprimirReporte
+    );
 
-    cargarFiltros();
+    generarReporte();
+  }
 
-}
-
-
-// ========================================
-// EJECUTAR
-// ========================================
-
-btnReporteResumen.addEventListener(
-    "click",
-    () => {
-
-        activarReporte(
-            btnReporteResumen
-        );
-
-        mostrarReporteResumen();
-
-    }
-);
-
-btnReporteLotes.addEventListener(
-    "click",
-    () => {
-
-        activarReporte(
-            btnReporteLotes
-        );
-
-        mostrarReporteLotes();
-
-    }
-);
-
-cargarReportes();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+  } else {
+    iniciar();
+  }
+})();

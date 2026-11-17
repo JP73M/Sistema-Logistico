@@ -104,6 +104,8 @@ function actualizarTabla(){
 
     counter.textContent = `Mostrando ${filas} registros`;
 
+    canalTV.postMessage({tipo: "contador", cantidad: filas});
+
 
     const emptyRow = document.querySelector(".empty-row");
 
@@ -121,6 +123,7 @@ function actualizarTabla(){
 
 }
 
+const canalTV = new BroadcastChannel("diloscan-tv");
 
 actualizarTabla();
 
@@ -209,7 +212,7 @@ function validarManifiestos(){
 
 const inputPeso = document.querySelector("#inputPeso");
 
-const canalTV = new BroadcastChannel("diloscan-tv");
+
 
 const pesoActual = document.querySelector("#pesoActual");
 
@@ -1982,8 +1985,22 @@ const btnManual = document.querySelector("#btnManual");
 
 const btnTV = document.querySelector("#btnTV");
 
-btnTV.addEventListener("click", () => {
-    window.open("diloscan://tv");
+btnTV.addEventListener("click", async () => {
+
+    try {
+
+        const resultado = await diloBascula.abrirTV();
+
+        if (!resultado.ok) {
+            console.error("No se pudo abrir TV:", resultado.mensaje);
+        }
+
+    } catch (error) {
+
+        console.error("Error al solicitar apertura de TV:", error);
+
+    }
+
 });
 
 function calcularPesoLIQEditado() {

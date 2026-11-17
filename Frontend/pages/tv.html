@@ -144,9 +144,15 @@
      ========================= -->
 
     <section class="tv-list-card">
+        <div class="tv-list-header">
+            <div class="tv-counter"  id="counterTV">
+                Mostrando 0 registros
+            </div>
 
-        <div class="tv-list-title">
-            Lista
+            <div class="tv-list-title">
+                Lista
+            </div>
+
         </div>
 
         <div class="tv-table-container">
@@ -178,7 +184,19 @@
     </section>
 
 
+    <!-- ALERTAS DEL SISTEMA -->
+    <div id="alertaTV" class="alerta-tv">
+        <div class="alerta-contenido">
+            <h2 id="tituloAlertaTV"></h2>
+            <p id="mensajeAlertaTV"></p>
+        </div>
+    </div>
+
     <script>
+
+        const alertaTV = document.querySelector("#alertaTV");
+        const tituloAlertaTV = document.querySelector("#tituloAlertaTV");
+        const mensajeAlertaTV = document.querySelector("#mensajeAlertaTV");
 
         const canalTV = new BroadcastChannel("diloscan-tv");
 
@@ -219,6 +237,31 @@
         canalTV.onmessage = (event) => {
 
             const datos = event.data;
+
+            if (datos.tipo === "contador"){
+                document.querySelector("#counterTV").textContent = `Mostrando ${datos.cantidad} registros`;
+            }
+
+            // ==================================
+            // ALERTAS DEL SISTEMA
+            // ==================================
+
+            if (datos.tipo === "alerta") {
+
+                tituloAlertaTV.textContent = datos.titulo;
+                mensajeAlertaTV.textContent = datos.mensaje;
+
+                alertaTV.className = `alerta-tv ${datos.categoria}`;
+
+                alertaTV.style.display = "flex";
+
+            }
+
+            if (datos.tipo === "cerrarAlerta") {
+
+                alertaTV.style.display = "none";
+
+            }
 
             if (datos.tipo === "lista") {
 
@@ -321,6 +364,7 @@
         };
 
     </script>
+
 
 </body>
 </html>
