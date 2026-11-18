@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -9,10 +10,10 @@
 
     <link rel="icon" href="../assets/img/Logo_D_White.png">
 
-    <!-- CSS general del sistema -->
+    <!-- Estilos generales -->
     <link rel="stylesheet" href="../assets/css/dashboard.css">
 
-    <!-- CSS del módulo usuarios -->
+    <!-- Estilos del módulo -->
     <link rel="stylesheet" href="../assets/css/usuarios.css">
 </head>
 
@@ -20,48 +21,38 @@
 
     <div class="dashboard">
 
+        <!-- MENÚ LATERAL -->
         <aside class="sidebar">
 
             <div class="logo_sidebar">
                 <img
                     src="../assets/img/Logo-Complete-Blue.png"
-                    alt="">
+                    alt="DiloScan">
             </div>
 
             <nav>
-
                 <a href="dashboard.html">
-                    <img
-                        src="../assets/img/icons/Home.png"
-                        alt="">
+                    <img src="../assets/img/icons/Home.png" alt="">
                     Dashboard
                 </a>
 
                 <a href="historial.html">
-                    <img
-                        src="../assets/img/icons/Docs.png"
-                        alt="">
+                    <img src="../assets/img/icons/Docs.png" alt="">
                     Historial
                 </a>
 
                 <a href="manifiesto.html">
-                    <img
-                        src="../assets/img/icons/Truck.png"
-                        alt="">
+                    <img src="../assets/img/icons/Truck.png" alt="">
                     Manifiestos
                 </a>
 
                 <a class="active" href="usuarios.html">
-                    <img
-                        src="../assets/icons/user.png"
-                        alt="">
+                    <img src="../assets/icons/user.png" alt="">
                     Usuarios
                 </a>
 
                 <a href="reportes.html">
-                    <img
-                        src="../assets/img/icons/Report.png"
-                        alt="">
+                    <img src="../assets/img/icons/Report.png" alt="">
                     Reportes
                 </a>
 
@@ -71,52 +62,100 @@
                         alt="">
                     Configuración
                 </a>
-
             </nav>
 
             <div class="logout">
-
                 <a href="#" id="btnCerrarSesion">
-                    <img
-                        src="../assets/img/icons/Logout.png"
-                        alt="">
+                    <img src="../assets/img/icons/Logout.png" alt="">
                     Cerrar sesión
                 </a>
-
             </div>
 
-            <span class="span">
-                Versión 1.2.2
-            </span>
+            <span class="span">Versión 1.2.6</span>
 
         </aside>
 
-        <!-- CONTENIDO -->
+        <!-- CONTENIDO PRINCIPAL -->
         <main class="content usuarios-content">
 
-            <div class="usuarios-header">
+            <header class="usuarios-header">
 
                 <div>
-                    <h1>Usuarios</h1>
-                    <p>Gestiona los usuarios que pueden ingresar a DiloScan.</p>
+                    <h1>Gestión de usuarios</h1>
+                    <p>
+                        Administra las cuentas y los permisos
+                        de acceso a DiloScan.
+                    </p>
                 </div>
 
-                <button id="btnNuevoUsuario" class="btn-nuevo-usuario">
+                <button
+                    type="button"
+                    id="btnNuevoUsuario"
+                    class="btn-nuevo-usuario">
                     + Nuevo usuario
                 </button>
 
-            </div>
+            </header>
 
+            <!-- INDICADORES -->
+            <section class="usuarios-resumen">
 
-            <!-- TABLA -->
+                <div class="usuarios-indicador">
+                    <span>Total de usuarios</span>
+                    <strong id="totalUsuarios">0</strong>
+                </div>
+
+                <div class="usuarios-indicador">
+                    <span>Usuarios activos</span>
+                    <strong id="usuariosActivos">0</strong>
+                </div>
+
+                <div class="usuarios-indicador">
+                    <span>Administradores</span>
+                    <strong id="totalAdministradores">0</strong>
+                </div>
+
+                <div class="usuarios-indicador">
+                    <span>Operadores</span>
+                    <strong id="totalOperadores">0</strong>
+                </div>
+
+            </section>
+
+            <!-- LISTADO DE USUARIOS -->
             <section class="usuarios-card">
 
                 <div class="usuarios-card-header">
-                    <h2>Usuarios registrados</h2>
 
-                    <span id="contadorUsuarios">
-                        0 usuarios
-                    </span>
+                    <div>
+                        <h2>Usuarios registrados</h2>
+                        <span id="contadorUsuarios">
+                            0 usuarios
+                        </span>
+                    </div>
+
+                    <div class="usuarios-herramientas">
+
+                        <input
+                            type="search"
+                            id="buscarUsuario"
+                            placeholder="Buscar usuario..."
+                            autocomplete="off">
+
+                        <select id="filtroRolUsuario">
+                            <option value="">Todos los roles</option>
+                            <option value="admin">Administrador</option>
+                            <option value="operador">Operador</option>
+                        </select>
+
+                        <select id="filtroEstadoUsuario">
+                            <option value="">Todos los estados</option>
+                            <option value="activo">Activos</option>
+                            <option value="inactivo">Inactivos</option>
+                        </select>
+
+                    </div>
+
                 </div>
 
                 <div class="tabla-usuarios-container">
@@ -125,17 +164,19 @@
 
                         <thead>
                             <tr>
-                                <th>Nombre</th>
+                                <th>Nombre completo</th>
                                 <th>Usuario</th>
-                                <th>Acción</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
                             </tr>
                         </thead>
 
                         <tbody id="listaUsuarios">
 
                             <tr class="usuarios-vacio">
-                                <td colspan="3">
-                                    No hay usuarios registrados
+                                <td colspan="5">
+                                    Cargando usuarios...
                                 </td>
                             </tr>
 
@@ -147,31 +188,56 @@
 
             </section>
 
+            <div class="usuarios-nota">
+                <p>
+                    La administración de usuarios está
+                    reservada para el administrador del sistema.
+                </p>
+            </div>
+
         </main>
 
     </div>
 
-
-    <!-- MODAL NUEVO USUARIO -->
-    <div id="modalUsuario" class="usuario-modal-overlay">
+    <!-- MODAL CREAR / EDITAR USUARIO -->
+    <div
+        id="modalUsuario"
+        class="usuario-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tituloModalUsuario"
+        aria-hidden="true">
 
         <div class="usuario-modal">
 
             <div class="usuario-modal-header">
 
                 <div>
-                    <h2>Nuevo usuario</h2>
-                    <p>Crea una cuenta para ingresar a DiloScan.</p>
+                    <h2 id="tituloModalUsuario">
+                        Nuevo usuario
+                    </h2>
+
+                    <p id="descripcionModalUsuario">
+                        Registra una cuenta para ingresar
+                        a DiloScan.
+                    </p>
                 </div>
 
-                <button id="btnCerrarModalUsuario" class="usuario-modal-close">
-                    ×
+                <button
+                    type="button"
+                    id="btnCerrarModalUsuario"
+                    class="usuario-modal-close"
+                    aria-label="Cerrar">
+                    &times;
                 </button>
 
             </div>
 
+            <form id="formUsuario" class="usuario-form">
 
-            <div class="usuario-form">
+                <input
+                    type="hidden"
+                    id="idUsuarioEditar">
 
                 <label for="nombreUsuario">
                     Nombre completo
@@ -180,18 +246,50 @@
                 <input
                     type="text"
                     id="nombreUsuario"
-                    placeholder="Ej. Juan Melo">
-
+                    placeholder="Ej. Juan Melo"
+                    maxlength="100"
+                    autocomplete="name"
+                    required>
 
                 <label for="usuarioUsuario">
-                    Usuario
+                    Nombre de usuario
                 </label>
 
                 <input
                     type="text"
                     id="usuarioUsuario"
-                    placeholder="Ej. juan.melo">
+                    placeholder="Ej. juan"
+                    maxlength="40"
+                    autocomplete="off"
+                    required>
 
+                <label for="rolUsuario">
+                    Rol del usuario
+                </label>
+
+                <select id="rolUsuario" required>
+                    <option value="operador">
+                        Operador
+                    </option>
+
+                    <option value="admin">
+                        Administrador
+                    </option>
+                </select>
+
+                <label for="estadoUsuario">
+                    Estado de la cuenta
+                </label>
+
+                <select id="estadoUsuario" required>
+                    <option value="activo">
+                        Activo
+                    </option>
+
+                    <option value="inactivo">
+                        Inactivo
+                    </option>
+                </select>
 
                 <label for="passwordUsuario">
                     Contraseña
@@ -200,36 +298,47 @@
                 <input
                     type="password"
                     id="passwordUsuario"
-                    placeholder="Ingrese una contraseña">
+                    placeholder="Ingrese una contraseña"
+                    autocomplete="new-password">
 
+                <p
+                    id="ayudaPasswordUsuario"
+                    class="usuario-ayuda">
+                    Para crear una cuenta, establece
+                    una contraseña segura.
+                </p>
+
+                <p
+                    id="errorUsuario"
+                    class="usuario-error"
+                    role="alert"
+                    aria-live="polite"></p>
 
                 <div class="usuario-modal-actions">
 
                     <button
+                        type="button"
                         id="btnCancelarUsuario"
                         class="btn-cancelar-usuario">
-
                         Cancelar
-
                     </button>
 
                     <button
+                        type="submit"
                         id="btnGuardarUsuario"
                         class="btn-guardar-usuario">
-
                         Crear usuario
-
                     </button>
 
                 </div>
 
-            </div>
+            </form>
 
         </div>
 
     </div>
 
-
+    <!-- LÓGICA DEL MÓDULO -->
     <script src="../assets/js/usuarios.js"></script>
 
 </body>

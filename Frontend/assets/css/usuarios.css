@@ -1,139 +1,413 @@
-/* ================================
-   MÓDULO USUARIOS
-================================ */
 
-.usuarios-content {
-    padding: 30px;
+/* ==========================================
+   DILOSCAN - MÓDULO DE USUARIOS
+   Versión 1.2.6
+========================================== */
+
+:root {
+    --usuarios-primary: #27348b;
+    --usuarios-primary-hover: #1f2b75;
+    --usuarios-background: #f4f6fb;
+    --usuarios-white: #ffffff;
+    --usuarios-text: #111827;
+    --usuarios-muted: #6b7280;
+    --usuarios-border: #e5e7eb;
+    --usuarios-success: #15803d;
+    --usuarios-danger: #b91c1c;
 }
 
+/* ==========================================
+   CONTENIDO PRINCIPAL
+========================================== */
 
-/* ================================
+.usuarios-content {
+    padding: 30px 40px;
+    min-width: 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: var(--usuarios-background);
+}
+
+/* ==========================================
    ENCABEZADO
-================================ */
+========================================== */
 
 .usuarios-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 25px;
+    gap: 20px;
+    margin-bottom: 28px;
 }
 
 .usuarios-header h1 {
-    margin: 0 0 6px;
-    color: #27348b;
-    font-size: 30px;
+    margin: 0 0 8px;
+    color: var(--usuarios-primary);
+    font-size: 28px;
+    font-weight: 700;
 }
 
 .usuarios-header p {
     margin: 0;
-    color: #6b7280;
-    font-size: 16px;
+    color: var(--usuarios-muted);
+    font-size: 14px;
+    line-height: 1.5;
 }
 
-
-/* ================================
+/* ==========================================
    BOTÓN NUEVO USUARIO
-================================ */
+========================================== */
 
 .btn-nuevo-usuario {
-    background: #27348b;
-    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background: var(--usuarios-primary);
+    color: var(--usuarios-white);
+
     border: none;
     border-radius: 10px;
-    padding: 13px 22px;
-    font-size: 15px;
+
+    padding: 13px 20px;
+
+    font-family: inherit;
+    font-size: 14px;
     font-weight: 600;
+
     cursor: pointer;
-    transition: 0.2s ease;
+    white-space: nowrap;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
 .btn-nuevo-usuario:hover {
-    background: #1f2b75;
-    transform: translateY(-1px);
+    background: var(--usuarios-primary-hover);
+    transform: translateY(-2px);
 }
 
+.btn-nuevo-usuario:active {
+    transform: translateY(0);
+}
 
-/* ================================
-   TARJETA
-================================ */
+/* ==========================================
+   TARJETAS DE INDICADORES
+========================================== */
+
+.usuarios-resumen {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.usuarios-indicador {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 115px;
+    padding: 22px;
+
+    background: var(--usuarios-white);
+    border: 1px solid #edf0f5;
+    border-radius: 15px;
+
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.04);
+
+    box-sizing: border-box;
+}
+
+.usuarios-indicador span {
+    color: var(--usuarios-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.usuarios-indicador strong {
+    color: var(--usuarios-primary);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* ==========================================
+   TARJETA PRINCIPAL
+========================================== */
 
 .usuarios-card {
-    background: white;
+    background: var(--usuarios-white);
+    border: 1px solid #edf0f5;
     border-radius: 16px;
+
     padding: 25px;
+
     box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
 }
 
 .usuarios-card-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-bottom: 24px;
 }
 
 .usuarios-card-header h2 {
-    margin: 0;
+    margin: 0 0 6px;
+    color: var(--usuarios-text);
     font-size: 20px;
-    color: #111827;
+    font-weight: 700;
 }
 
 #contadorUsuarios {
-    color: #6b7280;
-    font-size: 14px;
+    color: var(--usuarios-muted);
+    font-size: 13px;
 }
 
+/* ==========================================
+   BÚSQUEDA Y FILTROS
+========================================== */
 
-/* ================================
-   TABLA
-================================ */
+.usuarios-herramientas {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.usuarios-herramientas input,
+.usuarios-herramientas select {
+    height: 42px;
+    padding: 0 13px;
+
+    background: var(--usuarios-white);
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+
+    color: #374151;
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    box-sizing: border-box;
+}
+
+#buscarUsuario {
+    width: 210px;
+}
+
+.usuarios-herramientas select {
+    min-width: 145px;
+    cursor: pointer;
+}
+
+.usuarios-herramientas input:focus,
+.usuarios-herramientas select:focus {
+    border-color: var(--usuarios-primary);
+    box-shadow: 0 0 0 3px rgba(39, 52, 139, 0.08);
+}
+
+/* ==========================================
+   TABLA DE USUARIOS
+========================================== */
 
 .tabla-usuarios-container {
     width: 100%;
     overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--usuarios-border);
 }
 
 .tabla-usuarios {
     width: 100%;
+    min-width: 690px;
     border-collapse: collapse;
 }
 
 .tabla-usuarios thead {
-    background: #111827;
+    background: var(--usuarios-primary);
 }
 
 .tabla-usuarios th {
-    padding: 15px;
-    color: white;
+    padding: 16px 18px;
+
+    color: var(--usuarios-white);
     text-align: left;
-    font-size: 14px;
+
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .tabla-usuarios td {
-    padding: 16px 15px;
-    border-bottom: 1px solid #e5e7eb;
+    padding: 17px 18px;
+
     color: #374151;
-    font-size: 15px;
+    font-size: 14px;
+
+    border-bottom: 1px solid var(--usuarios-border);
+    vertical-align: middle;
+}
+
+.tabla-usuarios tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .tabla-usuarios tbody tr:hover {
     background: #f8f9fc;
 }
 
-
-/* ================================
-   TABLA VACÍA
-================================ */
-
 .usuarios-vacio td {
+    padding: 45px 20px;
     text-align: center;
-    padding: 40px;
     color: #9ca3af;
 }
 
+/* ==========================================
+   ETIQUETAS DE ROLES Y ESTADOS
+========================================== */
 
-/* ================================
+.usuario-rol,
+.usuario-estado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 11px;
+    border-radius: 20px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.usuario-rol.admin {
+    background: #e8ebff;
+    color: var(--usuarios-primary);
+}
+
+.usuario-rol.operador {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.usuario-estado.activo {
+    background: #dcfce7;
+    color: var(--usuarios-success);
+}
+
+.usuario-estado.inactivo {
+    background: #fee2e2;
+    color: var(--usuarios-danger);
+}
+
+/* ==========================================
+   BOTONES DE ACCIÓN
+========================================== */
+
+.usuario-acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-editar-usuario,
+.btn-estado-usuario,
+.btn-password-usuario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 8px;
+
+    font-size: 16px;
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.btn-editar-usuario {
+    background: #e8ebff;
+    color: var(--usuarios-primary);
+}
+
+.btn-editar-usuario:hover {
+    background: #d9defd;
+}
+
+.btn-estado-usuario {
+    background: #fee2e2;
+    color: var(--usuarios-danger);
+}
+
+.btn-estado-usuario:hover {
+    background: #fecaca;
+}
+
+.btn-estado-usuario.activar {
+    background: #dcfce7;
+    color: var(--usuarios-success);
+}
+
+.btn-estado-usuario.activar:hover {
+    background: #bbf7d0;
+}
+
+.btn-password-usuario {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.btn-password-usuario:hover {
+    background: #fde68a;
+}
+
+.usuario-acciones button:hover {
+    transform: translateY(-1px);
+}
+
+.usuario-acciones button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==========================================
+   NOTA INFERIOR
+========================================== */
+
+.usuarios-nota {
+    margin-top: 20px;
+    padding: 14px 18px;
+
+    background: #e8ebff;
+    border-left: 4px solid var(--usuarios-primary);
+    border-radius: 8px;
+}
+
+.usuarios-nota p {
+    margin: 0;
+    color: #374151;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ==========================================
    MODAL
-================================ */
+========================================== */
 
 .usuario-modal-overlay {
     position: fixed;
@@ -143,9 +417,11 @@
     align-items: center;
     justify-content: center;
 
-    background: rgba(15, 23, 42, 0.45);
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
 
     z-index: 9999;
+    box-sizing: border-box;
 }
 
 .usuario-modal-overlay.activo {
@@ -153,63 +429,76 @@
 }
 
 .usuario-modal {
-    width: 430px;
-    max-width: calc(100% - 40px);
+    width: 470px;
+    max-width: 100%;
+    max-height: 90vh;
 
-    background: white;
-    border-radius: 18px;
+    overflow-y: auto;
+
     padding: 30px;
+    background: var(--usuarios-white);
 
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    border-radius: 18px;
+
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.2);
+
+    box-sizing: border-box;
 }
 
-
-/* ================================
-   CABECERA MODAL
-================================ */
+/* ==========================================
+   CABECERA DEL MODAL
+========================================== */
 
 .usuario-modal-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    gap: 15px;
+
     margin-bottom: 25px;
 }
 
 .usuario-modal-header h2 {
-    margin: 0 0 6px;
-    color: #111827;
+    margin: 0 0 7px;
+    color: var(--usuarios-text);
     font-size: 22px;
+    font-weight: 700;
 }
 
 .usuario-modal-header p {
     margin: 0;
-    color: #6b7280;
-    font-size: 14px;
+    color: var(--usuarios-muted);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .usuario-modal-close {
-    width: 32px;
-    height: 32px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
 
     border: none;
-    background: #f3f4f6;
     border-radius: 8px;
 
-    font-size: 22px;
-    line-height: 1;
-
-    cursor: pointer;
+    background: #f3f4f6;
     color: #374151;
+
+    font-size: 24px;
+    cursor: pointer;
 }
 
 .usuario-modal-close:hover {
     background: #e5e7eb;
 }
 
-
-/* ================================
-   FORMULARIO
-================================ */
+/* ==========================================
+   FORMULARIO DEL MODAL
+========================================== */
 
 .usuario-form {
     display: flex;
@@ -219,59 +508,93 @@
 .usuario-form label {
     margin-bottom: 7px;
 
-    color: #111827;
-    font-size: 14px;
+    color: var(--usuarios-text);
+    font-size: 13px;
     font-weight: 600;
 }
 
-.usuario-form input {
+.usuario-form input,
+.usuario-form select {
     width: 100%;
-    box-sizing: border-box;
+    min-height: 44px;
 
-    padding: 13px 14px;
-    margin-bottom: 18px;
+    padding: 12px 14px;
+    margin-bottom: 17px;
 
+    background: var(--usuarios-white);
     border: 1px solid #d1d5db;
     border-radius: 9px;
 
-    outline: none;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
 
-    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
 }
 
-.usuario-form input:focus {
-    border-color: #27348b;
+.usuario-form input:focus,
+.usuario-form select:focus {
+    border-color: var(--usuarios-primary);
     box-shadow: 0 0 0 3px rgba(39, 52, 139, 0.08);
 }
 
+.usuario-form input:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
 
-/* ================================
-   BOTONES MODAL
-================================ */
+.usuario-ayuda {
+    margin: -8px 0 18px;
+    color: var(--usuarios-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.usuario-error {
+    margin: 0;
+    color: var(--usuarios-danger);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.usuario-error:empty {
+    display: none;
+}
+
+/* ==========================================
+   BOTONES DEL MODAL
+========================================== */
 
 .usuario-modal-actions {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
     gap: 10px;
 
-    margin-top: 8px;
+    margin-top: 22px;
 }
 
 .btn-cancelar-usuario,
 .btn-guardar-usuario {
-    padding: 11px 18px;
+    min-height: 42px;
+    padding: 11px 19px;
 
     border-radius: 9px;
 
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 600;
 
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 .btn-cancelar-usuario {
+    background: var(--usuarios-white);
     border: 1px solid #d1d5db;
-    background: white;
     color: #374151;
 }
 
@@ -280,41 +603,109 @@
 }
 
 .btn-guardar-usuario {
-    border: none;
-    background: #27348b;
-    color: white;
+    background: var(--usuarios-primary);
+    border: 1px solid var(--usuarios-primary);
+    color: var(--usuarios-white);
 }
 
 .btn-guardar-usuario:hover {
-    background: #1f2b75;
+    background: var(--usuarios-primary-hover);
 }
 
-
-/* ================================
-   BOTÓN ELIMINAR
-================================ */
-
-.btn-eliminar-usuario {
-    width: 36px;
-    height: 36px;
-
-    border: none;
-    border-radius: 8px;
-
-    background: #ffe1e1;
-
-    cursor: pointer;
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.btn-guardar-usuario:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
-.btn-eliminar-usuario:hover {
-    background: #ffd0d0;
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+.usuarios-content button:focus-visible,
+.usuario-modal button:focus-visible {
+    outline: 3px solid rgba(39, 52, 139, 0.35);
+    outline-offset: 3px;
 }
 
-.btn-eliminar-usuario img {
-    width: 18px;
-    height: 18px;
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .usuarios-resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .usuarios-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .usuarios-herramientas {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .usuarios-content {
+        padding: 22px;
+    }
+
+    .usuarios-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .usuarios-header h1 {
+        font-size: 25px;
+    }
+
+    .usuarios-resumen {
+        gap: 12px;
+    }
+
+    .usuarios-indicador {
+        min-height: 100px;
+        padding: 17px;
+    }
+
+    .usuarios-indicador strong {
+        font-size: 26px;
+    }
+
+    .usuarios-card {
+        padding: 18px;
+    }
+
+    .usuarios-herramientas input,
+    .usuarios-herramientas select {
+        flex: 1 1 160px;
+        min-width: 0;
+    }
+
+    #buscarUsuario {
+        width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .usuarios-resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .usuario-modal {
+        padding: 22px;
+    }
+
+    .usuario-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn-cancelar-usuario,
+    .btn-guardar-usuario {
+        width: 100%;
+    }
 }
