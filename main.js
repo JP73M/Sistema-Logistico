@@ -1,5 +1,6 @@
 const { app, BrowserWindow, screen, ipcMain } = require("electron");
 const path = require("path");
+console.log("Carpeta de datos de DiloScan:", app.getPath("userData"));
 const { SerialPort } = require("serialport");
 
 let ventanaPrincipal;
