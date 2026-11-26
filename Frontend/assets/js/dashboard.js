@@ -2,10 +2,90 @@
 // USUARIO ACTIVO
 // ========================================
 
-const usuarioActivo =
-    JSON.parse(
-        localStorage.getItem("usuarioActivo")
-    );
+function validarSesionDashboard() {
+
+    try {
+
+        const sesion = JSON.parse(
+            localStorage.getItem("usuarioActivo")
+        );
+
+        const usuarios = JSON.parse(
+            localStorage.getItem("usuarios")
+        ) || [];
+
+        if (!sesion || !Array.isArray(usuarios)) {
+
+            throw new Error("Sesión inválida");
+
+        }
+
+        const cuenta = usuarios.find(
+            usuario =>
+                usuario.usuario === sesion.usuario
+        );
+
+        if (!cuenta || cuenta.estado !== "activo") {
+
+            throw new Error("Cuenta no autorizada");
+
+        }
+
+        return {
+
+            nombre: cuenta.nombre,
+
+            usuario: cuenta.usuario,
+
+            rol: cuenta.usuario === "juan"
+                ? "admin"
+                : "operador",
+
+            estado: cuenta.estado
+
+        };
+
+    } catch (error) {
+
+        localStorage.removeItem("usuarioActivo");
+
+        window.location.replace("login.html");
+
+        throw new Error("Acceso no autorizado");
+
+    }
+
+}
+
+const usuarioActivo = validarSesionDashboard();
+
+// ========================================
+// PERMISOS DEL MENÚ LATERAL
+// ========================================
+
+function aplicarPermisosDashboard() {
+
+    if (usuarioActivo.usuario !== "juan") {
+
+        document.querySelectorAll(
+            'nav a[href$="usuarios.html"], ' +
+            'nav a[href$="configuracion.html"]'
+        ).forEach(enlace => {
+
+            enlace.style.display = "none";
+
+        });
+
+    }
+
+}
+
+aplicarPermisosDashboard();
+
+window.addEventListener(
+    "pageshow",
+    validarSesionDashboard
+);
 
 const nombreUsuarioActivo =
     document.querySelector("#nombreUsuarioActivo");
@@ -58,9 +138,12 @@ if(usuarioActivo){
 
 }
 
-function logout(){
-    
-    window.location.href="../pages/login.html";
+function logout() {
+
+    localStorage.removeItem("usuarioActivo");
+
+    window.location.replace("login.html");
+
 }
 
 const tbody = document.querySelector("#guideBody");
@@ -124,6 +207,41 @@ function actualizarTabla(){
 }
 
 const canalTV = new BroadcastChannel("diloscan-tv");
+
+// ==========================================
+// CONFIGURACIÓN DE PESO EN TV
+// ==========================================
+
+function enviarPesoTV(peso) {
+
+    let mostrarPeso = true;
+
+    try {
+
+        const config = JSON.parse(
+            localStorage.getItem("configuracionDiloScan")
+        );
+
+        mostrarPeso = config?.tv?.mostrarPeso !== false;
+
+    } catch (error) {
+
+        console.error(
+            "Error leyendo configuración TV:",
+            error
+        );
+
+    }
+
+    canalTV.postMessage({
+
+        tipo: "peso",
+
+        peso: mostrarPeso ? peso : 0
+
+    });
+
+}
 
 actualizarTabla();
 
@@ -348,14 +466,7 @@ function procesarPesoBascula(dato) {
 
 
     // Enviar peso estable a la TV
-    canalTV.postMessage({
-
-        tipo: "peso",
-
-        peso: pesoBasculaLB
-
-    });
-
+    enviarPesoTV(pesoBasculaLB);    
 }
 
 
@@ -869,16 +980,16 @@ return;
 
         tbody.prepend(fila);
 
+        // Sonido de confirmación de guía registrada
+        window.DiloSonidos?.confirmacion();
+
         enviarUltimasGuiasTV();
         
         // =========================
         // ENVIAR PESO BOG AL TV
         // =========================
 
-        canalTV.postMessage({
-            tipo: "peso",
-            peso: pesoBOG
-        });
+        enviarPesoTV(pesoBOG);
         limpiarCampos();
 
 

@@ -1,6 +1,6 @@
 
 /* =====================================================
-   DiloUI - Modal v1.0
+   DiloUI - Modal v1.3.5
    ===================================================== */
 
 document.body.insertAdjacentHTML("beforeend", `
@@ -24,12 +24,12 @@ document.body.insertAdjacentHTML("beforeend", `
 
 `);
 
-
 /* =====================================================
-   Referencias DOM
+   REFERENCIAS DOM
    ===================================================== */
 
 const overlay = document.querySelector("#diloModalOverlay");
+
 const canalAlertasTV = new BroadcastChannel("diloscan-tv");
 
 const icono = document.querySelector("#diloIcono");
@@ -37,9 +37,8 @@ const titulo = document.querySelector("#diloTitulo");
 const mensaje = document.querySelector("#diloMensaje");
 const botones = document.querySelector("#diloBotones");
 
-
 /* =====================================================
-   Tipos de modal
+   TIPOS DE MODAL
    ===================================================== */
 
 const tiposModal = {
@@ -71,14 +70,61 @@ const tiposModal = {
 
 };
 
+/* =====================================================
+   PREFERENCIAS DE CONFIGURACIÓN
+   ===================================================== */
+
+function obtenerConfiguracionModal() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem("configuracionDiloScan")
+        ) || {};
+
+    } catch (error) {
+
+        console.error(
+            "Error leyendo configuración:",
+            error
+        );
+
+        return {};
+
+    }
+
+}
 
 /* =====================================================
-   Funciones privadas
+   CONTROL DE SONIDOS
+   ===================================================== */
+
+function reproducirSonidoModal(tipo) {
+
+    if (!window.DiloSonidos) return;
+
+    if (tipo === "success") {
+
+        window.DiloSonidos.confirmacion();
+
+    }
+
+    if (tipo === "error" || tipo === "warning") {
+
+        window.DiloSonidos.error();
+
+    }
+
+}
+
+/* =====================================================
+   CARGAR ICONO
    ===================================================== */
 
 function cargarIcono(tipo) {
 
-    const actual = tiposModal[tipo];
+    const actual =
+        tiposModal[tipo] || tiposModal.info;
 
     icono.innerHTML = `
         <img src="../assets/img/icons/modal/${actual.icono}">
@@ -88,6 +134,9 @@ function cargarIcono(tipo) {
 
 }
 
+/* =====================================================
+   CREAR BOTONES
+   ===================================================== */
 
 function crearBotones(tipo) {
 
@@ -131,6 +180,9 @@ function crearBotones(tipo) {
 
 }
 
+/* =====================================================
+   CONECTAR EVENTOS
+   ===================================================== */
 
 function conectarEventos(callback) {
 
@@ -139,7 +191,6 @@ function conectarEventos(callback) {
 
     const btnCancelar =
         document.querySelector("#btnCancelarModal");
-
 
     if (btnCancelar) {
 
@@ -150,7 +201,6 @@ function conectarEventos(callback) {
         };
 
     }
-
 
     if (btnAceptar) {
 
@@ -170,9 +220,52 @@ function conectarEventos(callback) {
 
 }
 
+/* =====================================================
+   SINCRONIZAR ALERTAS CON LA TV
+   ===================================================== */
+
+function sincronizarAlertaTV(
+    tipo,
+    tituloTexto,
+    mensajeTexto
+) {
+
+    if (tipo !== "error" && tipo !== "warning") {
+
+        return;
+
+    }
+
+    const config = obtenerConfiguracionModal();
+
+    if (config.tv?.mostrarErrores === false) {
+
+        canalAlertasTV.postMessage({
+
+            tipo: "cerrarAlerta"
+
+        });
+
+        return;
+
+    }
+
+    canalAlertasTV.postMessage({
+
+        tipo: "alerta",
+
+        categoria: tipo,
+
+        titulo: tituloTexto,
+
+        mensaje: mensajeTexto
+
+    });
+
+}
 
 /* =====================================================
-   DiloUI
+   DILO UI
    ===================================================== */
 
 const DiloUI = {
@@ -189,7 +282,6 @@ const DiloUI = {
 
         },
 
-
         error(titulo, mensaje) {
 
             this.mostrar(
@@ -199,7 +291,6 @@ const DiloUI = {
             );
 
         },
-
 
         warning(titulo, mensaje) {
 
@@ -211,7 +302,6 @@ const DiloUI = {
 
         },
 
-
         info(titulo, mensaje) {
 
             this.mostrar(
@@ -221,7 +311,6 @@ const DiloUI = {
             );
 
         },
-
 
         confirm(titulo, mensaje, callback) {
 
@@ -233,7 +322,6 @@ const DiloUI = {
             );
 
         },
-
 
         mostrar(
             tipo,
@@ -254,30 +342,26 @@ const DiloUI = {
 
             conectarEventos(callback);
 
+            /* ==================================
+               REPRODUCIR SONIDO
+               ================================== */
 
-            // ==================================
-            // SINCRONIZAR ALERTAS CON LA TV
-            // ==================================
+            reproducirSonidoModal(tipo);
 
-            if (tipo === "error" || tipo === "warning") {
+            /* ==================================
+               SINCRONIZAR CON LA TV
+               ================================== */
 
-                canalAlertasTV.postMessage({
-
-                    tipo: "alerta",
-                    categoria: tipo,
-                    titulo: tituloTexto,
-                    mensaje: mensajeTexto
-
-                });
-
-            }
+            sincronizarAlertaTV(
+                tipo,
+                tituloTexto,
+                mensajeTexto
+            );
 
         },
 
-
         cerrar() {
 
-            // Avisar a la TV que debe ocultar la alerta
             canalAlertasTV.postMessage({
 
                 tipo: "cerrarAlerta"
@@ -292,5 +376,8 @@ const DiloUI = {
 
 };
 
+/* =====================================================
+   INICIALIZACIÓN
+   ===================================================== */
 
-console.log("DiloUI Modal v1.0 cargado");
+console.log("DiloUI Modal v1.3.5 cargado");

@@ -233,6 +233,75 @@
         const listaTVBody =
             document.querySelector("#listaTVBody");
 
+            /* ==================================
+            PREFERENCIAS DE PANTALLA TV
+            ================================== */
+
+            function obtenerPreferenciasTV() {
+
+                try {
+
+                    const config = JSON.parse(
+                        localStorage.getItem("configuracionDiloScan")
+                    );
+
+                    return {
+
+                        mostrarPeso:
+                            config?.tv?.mostrarPeso !== false,
+
+                        mostrarErrores:
+                            config?.tv?.mostrarErrores !== false
+
+                    };
+
+                } catch (error) {
+
+                    return {
+
+                        mostrarPeso: true,
+                        mostrarErrores: true
+
+                    };
+
+                }
+
+            }
+
+            function aplicarPreferenciasTV() {
+
+                const preferencias = obtenerPreferenciasTV();
+
+                document.querySelector(".tv-card-title").textContent =
+                    preferencias.mostrarPeso
+                        ? "Peso actual"
+                        : "Guía actual";
+
+                pantallaPeso.style.display =
+                    preferencias.mostrarPeso ? "block" : "none";
+
+                if (!preferencias.mostrarErrores) {
+
+                    alertaTV.style.display = "none";
+
+                }
+
+            }
+
+            aplicarPreferenciasTV();
+
+            window.addEventListener("storage", (evento) => {
+
+                if (
+                    evento.key === "configuracionDiloScan" ||
+                    evento.key === null
+                ) {
+
+                    aplicarPreferenciasTV();
+
+                }
+
+            });
 
         canalTV.onmessage = (event) => {
 
@@ -246,16 +315,10 @@
             // ALERTAS DEL SISTEMA
             // ==================================
 
-            if (datos.tipo === "alerta") {
-
-                tituloAlertaTV.textContent = datos.titulo;
-                mensajeAlertaTV.textContent = datos.mensaje;
-
-                alertaTV.className = `alerta-tv ${datos.categoria}`;
-
-                alertaTV.style.display = "flex";
-
-            }
+            if (
+                datos.tipo === "alerta" &&
+                obtenerPreferenciasTV().mostrarErrores
+            ) {
 
             if (datos.tipo === "cerrarAlerta") {
 
@@ -314,7 +377,10 @@
 
                 pantallaGuia.style.display = "block";
 
-                pantallaPeso.style.display = "block";
+                pantallaPeso.style.display =
+                    obtenerPreferenciasTV().mostrarPeso
+                        ? "block"
+                        : "none";
             }
 
             /* ==============================
@@ -342,7 +408,10 @@
 
                 pantallaGuia.style.display = "block";
 
-                pantallaPeso.style.display = "block";
+                pantallaPeso.style.display =
+                    obtenerPreferenciasTV().mostrarPeso
+                        ? "block"
+                        : "none";
             }
 
 
@@ -358,10 +427,14 @@
 
                 pantallaGuia.style.display = "block";
 
-                pantallaPeso.style.display = "block";
+                pantallaPeso.style.display =
+                    obtenerPreferenciasTV().mostrarPeso
+                        ? "block"
+                        : "none";
             }
 
         };
+    }
 
     </script>
 
