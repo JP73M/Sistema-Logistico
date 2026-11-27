@@ -1,4 +1,9 @@
+
 const { contextBridge, ipcRenderer } = require("electron");
+
+/* ==========================================
+   DILOSCAN - CONTROL DE BÁSCULA
+========================================== */
 
 contextBridge.exposeInMainWorld("diloBascula", {
 
@@ -42,6 +47,43 @@ contextBridge.exposeInMainWorld("diloBascula", {
         return () => {
             ipcRenderer.removeListener("bascula:estado", listener);
         };
+    }
+
+});
+
+/* ==========================================
+   DILOSCAN - COMUNICACIÓN CON PANTALLA TV
+========================================== */
+
+contextBridge.exposeInMainWorld("diloTV", {
+
+    enviar: (datos) => {
+
+        ipcRenderer.send("tv:enviar", datos);
+
+    },
+
+    recibir: (callback) => {
+
+        if (typeof callback !== "function") return;
+
+        const listener = (_event, datos) => {
+
+            callback(datos);
+
+        };
+
+        ipcRenderer.on("tv:actualizar", listener);
+
+        return () => {
+
+            ipcRenderer.removeListener(
+                "tv:actualizar",
+                listener
+            );
+
+        };
+
     }
 
 });

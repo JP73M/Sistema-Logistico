@@ -194,247 +194,291 @@
 
     <script>
 
+
+
         const alertaTV = document.querySelector("#alertaTV");
         const tituloAlertaTV = document.querySelector("#tituloAlertaTV");
         const mensajeAlertaTV = document.querySelector("#mensajeAlertaTV");
 
-        const canalTV = new BroadcastChannel("diloscan-tv");
+        const pantallaGuia = document.querySelector("#pantallaGuia");
+        const pantallaPeso = document.querySelector("#pantallaPeso");
 
-        const pantallaEspera =
-            document.querySelector("#pantallaEspera");
+        const guiaTV = document.querySelector("#guiaTV");
+        const pesoTV = document.querySelector("#pesoTV");
 
-        const pantallaGuia =
-            document.querySelector("#pantallaGuia");
+        const infoGuia = document.querySelector("#infoGuia");
+        const infoCasilleroTV = document.querySelector("#infoCasilleroTV");
+        const infoNombreTV = document.querySelector("#infoNombreTV");
+        const infoServicioTV = document.querySelector("#infoServicioTV");
+        const infoManifiestoTV = document.querySelector("#infoManifiestoTV");
 
-        const pantallaPeso =
-            document.querySelector("#pantallaPeso");
+        const listaTVBody = document.querySelector("#listaTVBody");
+        const counterTV = document.querySelector("#counterTV");
 
-        const guiaTV =
-            document.querySelector("#guiaTV");
+        /* ==================================
+        PREFERENCIAS DE PANTALLA TV
+        ================================== */
 
-        const pesoTV =
-            document.querySelector("#pesoTV");
+        function obtenerPreferenciasTV() {
 
-        const infoGuia =
-            document.querySelector("#infoGuia");
+            try {
 
-        const infoCasilleroTV =
-            document.querySelector("#infoCasilleroTV");
+                const config = JSON.parse(
+                    localStorage.getItem("configuracionDiloScan")
+                );
 
-        const infoNombreTV =
-            document.querySelector("#infoNombreTV");
+                return {
 
-        const infoServicioTV =
-            document.querySelector("#infoServicioTV");
+                    mostrarPeso:
+                        config?.tv?.mostrarPeso !== false,
 
-        const infoManifiestoTV =
-            document.querySelector("#infoManifiestoTV");
+                    mostrarErrores:
+                        config?.tv?.mostrarErrores !== false
 
-        const listaTVBody =
-            document.querySelector("#listaTVBody");
+                };
 
-            /* ==================================
-            PREFERENCIAS DE PANTALLA TV
-            ================================== */
+            } catch (error) {
 
-            function obtenerPreferenciasTV() {
-
-                try {
-
-                    const config = JSON.parse(
-                        localStorage.getItem("configuracionDiloScan")
-                    );
-
-                    return {
-
-                        mostrarPeso:
-                            config?.tv?.mostrarPeso !== false,
-
-                        mostrarErrores:
-                            config?.tv?.mostrarErrores !== false
-
-                    };
-
-                } catch (error) {
-
-                    return {
-
-                        mostrarPeso: true,
-                        mostrarErrores: true
-
-                    };
-
-                }
+                return {
+                    mostrarPeso: true,
+                    mostrarErrores: true
+                };
 
             }
 
-            function aplicarPreferenciasTV() {
+        }
 
-                const preferencias = obtenerPreferenciasTV();
+        function aplicarPreferenciasTV(mostrarPeso) {
 
-                document.querySelector(".tv-card-title").textContent =
-                    preferencias.mostrarPeso
-                        ? "Peso actual"
-                        : "Guía actual";
+            const preferencias = obtenerPreferenciasTV();
 
-                pantallaPeso.style.display =
-                    preferencias.mostrarPeso ? "block" : "none";
+            const pesoVisible =
+                typeof mostrarPeso === "boolean"
+                    ? mostrarPeso
+                    : preferencias.mostrarPeso;
 
-                if (!preferencias.mostrarErrores) {
+            document.querySelector(".tv-card-title").textContent =
+                pesoVisible ? "Peso actual" : "Guía actual";
 
-                    alertaTV.style.display = "none";
+            pantallaPeso.style.display =
+                pesoVisible ? "block" : "none";
 
-                }
-
-            }
-
-            aplicarPreferenciasTV();
-
-            window.addEventListener("storage", (evento) => {
-
-                if (
-                    evento.key === "configuracionDiloScan" ||
-                    evento.key === null
-                ) {
-
-                    aplicarPreferenciasTV();
-
-                }
-
-            });
-
-        canalTV.onmessage = (event) => {
-
-            const datos = event.data;
-
-            if (datos.tipo === "contador"){
-                document.querySelector("#counterTV").textContent = `Mostrando ${datos.cantidad} registros`;
-            }
-
-            // ==================================
-            // ALERTAS DEL SISTEMA
-            // ==================================
-
-            if (
-                datos.tipo === "alerta" &&
-                obtenerPreferenciasTV().mostrarErrores
-            ) {
-
-            if (datos.tipo === "cerrarAlerta") {
+            if (!preferencias.mostrarErrores) {
 
                 alertaTV.style.display = "none";
 
             }
 
-            if (datos.tipo === "lista") {
+        }
 
-                listaTVBody.innerHTML = "";
+        aplicarPreferenciasTV();
 
-                datos.guias.forEach((guia) => {
+        alertaTV.style.display = "none";
 
-                    const fila = document.createElement("tr");
+        window.addEventListener("storage", (evento) => {
 
-                    fila.innerHTML = `
+            if (
+                evento.key === "configuracionDiloScan" ||
+                evento.key === null
+            ) {
 
-                        <td>${guia.numero}</td>
-
-                        <td>${guia.guia}</td>
-
-                        <td>${guia.trk}</td>
-
-                        <td>${guia.casillero}</td>
-
-                        <td>${guia.nombre}</td>
-
-                        <td>${guia.pesoMIA}</td>
-
-                        <td>${guia.pesoBOG}</td>
-
-                        <td>${guia.pesoLIQ}</td>
-
-                        <td>${guia.servicio}</td>
-
-                        <td>${guia.manifiesto}</td>
-
-                    `;
-
-                    listaTVBody.appendChild(fila);
-
-                });
+                aplicarPreferenciasTV();
 
             }
 
+        });
 
-            /* =========================
-               GUÍA
-               ========================= */
+        /* ==================================
+        RECEPCIÓN DE DATOS MEDIANTE IPC
+        ================================== */
 
-            if (datos.tipo === "guia") {
+        function procesarMensajeTV(datos) {
 
-                guiaTV.textContent = datos.guia;
+            if (!datos || typeof datos !== "object") return;
 
-                infoGuia.textContent = datos.guia;
+            switch (datos.tipo) {
 
-                pantallaGuia.style.display = "block";
+                /* =========================
+                CONTADOR
+                ========================= */
 
-                pantallaPeso.style.display =
-                    obtenerPreferenciasTV().mostrarPeso
-                        ? "block"
-                        : "none";
+                case "contador":
+
+                    counterTV.textContent =
+                        `Mostrando ${datos.cantidad} registros`;
+
+                    break;
+
+                /* =========================
+                ALERTAS DEL SISTEMA
+                ========================= */
+
+                case "alerta":
+
+                    if (!obtenerPreferenciasTV().mostrarErrores) {
+
+                        alertaTV.style.display = "none";
+
+                        break;
+
+                    }
+
+                    tituloAlertaTV.textContent =
+                        datos.titulo || "Alerta";
+
+                    mensajeAlertaTV.textContent =
+                        datos.mensaje || "";
+
+                    alertaTV.classList.remove(
+                        "error",
+                        "warning"
+                    );
+
+                    alertaTV.classList.add(
+                        datos.categoria === "warning"
+                            ? "warning"
+                            : "error"
+                    );
+
+                    alertaTV.style.display = "flex";
+
+                    break;
+
+                /* =========================
+                CERRAR ALERTA
+                ========================= */
+
+                case "cerrarAlerta":
+
+                    alertaTV.style.display = "none";
+
+                    break;
+
+                /* =========================
+                LISTA DE ÚLTIMAS GUÍAS
+                ========================= */
+
+                case "lista":
+
+                    listaTVBody.innerHTML = "";
+
+                    if (!Array.isArray(datos.guias)) break;
+
+                    datos.guias.forEach((guia) => {
+
+                        const fila = document.createElement("tr");
+
+                        const valores = [
+
+                            guia.numero,
+                            guia.guia,
+                            guia.trk,
+                            guia.casillero,
+                            guia.nombre,
+                            guia.pesoMIA,
+                            guia.pesoBOG,
+                            guia.pesoLIQ,
+                            guia.servicio,
+                            guia.manifiesto
+
+                        ];
+
+                        valores.forEach((valor) => {
+
+                            const celda = document.createElement("td");
+
+                            celda.textContent = valor ?? "---";
+
+                            fila.appendChild(celda);
+
+                        });
+
+                        listaTVBody.appendChild(fila);
+
+                    });
+
+                    break;
+
+                /* =========================
+                GUÍA ACTUAL
+                ========================= */
+
+                case "guia":
+
+                    guiaTV.textContent = datos.guia || "---";
+
+                    infoGuia.textContent = datos.guia || "---";
+
+                    pantallaGuia.style.display = "block";
+
+                    break;
+
+                /* =========================
+                INFORMACIÓN ENCONTRADA
+                ========================= */
+
+                case "informacion":
+
+                    guiaTV.textContent = datos.guia || "---";
+
+                    infoGuia.textContent = datos.guia || "---";
+
+                    infoCasilleroTV.textContent =
+                        datos.casillero || "---";
+
+                    infoNombreTV.textContent =
+                        datos.nombre || "---";
+
+                    infoServicioTV.textContent =
+                        datos.servicio || "---";
+
+                    infoManifiestoTV.textContent =
+                        datos.manifiesto || "---";
+
+                    pantallaGuia.style.display = "block";
+
+                    break;
+
+                /* =========================
+                PESO ACTUAL
+                ========================= */
+
+                case "peso":
+
+                    const peso = Number(datos.peso);
+
+                    pesoTV.textContent =
+                        Number.isFinite(peso)
+                            ? peso.toFixed(2)
+                            : "0.00";
+
+                    pantallaGuia.style.display = "block";
+
+                    aplicarPreferenciasTV(datos.mostrarPeso);
+
+                    break;
+
             }
 
-            /* ==============================
-                INFORMACION
-                =============================*/
+        }
 
-            if (datos.tipo === "informacion") {
+        /* ==================================
+        INICIAR COMUNICACIÓN ELECTRON
+        ================================== */
 
-                infoGuia.textContent =
-                    datos.guia;
+        if (window.diloTV?.recibir) {
 
-                infoCasilleroTV.textContent =
-                    datos.casillero;
+            window.diloTV.recibir(procesarMensajeTV);
 
-                infoNombreTV.textContent =
-                    datos.nombre;
+            console.log("DiloScan TV: comunicación IPC activa.");
 
-                infoServicioTV.textContent =
-                    datos.servicio;
+        } else {
 
-                infoManifiestoTV.textContent =
-                    datos.manifiesto;
+            console.error("DiloScan TV: comunicación IPC no disponible.");
+
+        }
 
 
-
-                pantallaGuia.style.display = "block";
-
-                pantallaPeso.style.display =
-                    obtenerPreferenciasTV().mostrarPeso
-                        ? "block"
-                        : "none";
-            }
-
-
-            /* =========================
-               PESO
-               ========================= */
-
-            if (datos.tipo === "peso") {
-
-                pesoTV.textContent = datos.peso;
-
-
-
-                pantallaGuia.style.display = "block";
-
-                pantallaPeso.style.display =
-                    obtenerPreferenciasTV().mostrarPeso
-                        ? "block"
-                        : "none";
-            }
-
-        };
-    }
 
     </script>
 

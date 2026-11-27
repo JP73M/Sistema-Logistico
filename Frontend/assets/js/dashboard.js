@@ -206,7 +206,29 @@ function actualizarTabla(){
 
 }
 
-const canalTV = new BroadcastChannel("diloscan-tv");
+// ==========================================
+// COMUNICACIÓN CON TV MEDIANTE ELECTRON IPC
+// ==========================================
+
+const canalTV = {
+
+    postMessage(datos) {
+
+        if (!window.diloTV?.enviar) {
+
+            console.error(
+                "DiloScan: comunicación TV no disponible."
+            );
+
+            return;
+
+        }
+
+        window.diloTV.enviar(datos);
+
+    }
+
+};
 
 // ==========================================
 // CONFIGURACIÓN DE PESO EN TV
@@ -237,7 +259,9 @@ function enviarPesoTV(peso) {
 
         tipo: "peso",
 
-        peso: mostrarPeso ? peso : 0
+        peso: peso,
+
+        mostrarPeso: mostrarPeso
 
     });
 

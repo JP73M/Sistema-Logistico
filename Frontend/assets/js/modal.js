@@ -30,7 +30,29 @@ document.body.insertAdjacentHTML("beforeend", `
 
 const overlay = document.querySelector("#diloModalOverlay");
 
-const canalAlertasTV = new BroadcastChannel("diloscan-tv");
+// ==========================================
+// COMUNICACIÓN DE ALERTAS MEDIANTE IPC
+// ==========================================
+
+const canalAlertasTV = {
+
+    postMessage(datos) {
+
+        if (!window.diloTV?.enviar) {
+
+            console.error(
+                "DiloScan: comunicación de alertas TV no disponible."
+            );
+
+            return;
+
+        }
+
+        window.diloTV.enviar(datos);
+
+    }
+
+};
 
 const icono = document.querySelector("#diloIcono");
 const titulo = document.querySelector("#diloTitulo");

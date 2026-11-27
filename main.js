@@ -335,6 +335,54 @@ ipcMain.handle("tv:abrir", async () => {
 
 });
 
+// ==========================================
+// COMUNICACIÓN DASHBOARD - PANTALLA TV
+// ==========================================
+
+ipcMain.on("tv:enviar", (event, datos) => {
+
+    if (
+        !ventanaPrincipal ||
+        ventanaPrincipal.isDestroyed()
+    ) return;
+
+    if (
+        event.sender !== ventanaPrincipal.webContents
+    ) return;
+
+    if (!datos || typeof datos !== "object") return;
+
+    const tiposPermitidos = [
+        "peso",
+        "guia",
+        "informacion",
+        "contador",
+        "lista",
+        "alerta",
+        "cerrarAlerta"
+    ];
+
+    if (!tiposPermitidos.includes(datos.tipo)) return;
+
+    console.log("IPC TV recibido:", datos.tipo);
+
+    if (
+        ventanaTV &&
+        !ventanaTV.isDestroyed() &&
+        !ventanaTV.webContents.isDestroyed()
+    ) {
+
+        ventanaTV.webContents.send(
+            "tv:actualizar",
+            datos
+        );
+
+        console.log("IPC TV enviado correctamente");
+
+    }
+
+});
+
 app.whenReady().then(() => {
 
     createWindow();
